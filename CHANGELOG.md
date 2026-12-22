@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-22
+
 ### Corrigé
 - Home Assistant 2026.12 : `DeviceInfo` n'est plus modifié après sa création, une écriture dépréciée qui cessera de fonctionner en 2027.12.
 - SNMP : les fichiers MIB sont tous lus hors de la boucle d'événements. La première interrogation d'un switch en lisait encore une partie, ce que Home Assistant signalait dans ses journaux.
