@@ -4,6 +4,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement
 
 ## [Unreleased]
 
+### Corrigé
+- SNMP : la réponse d'un switch faisait encore lire un fichier MIB dans la boucle d'événements, la correction de la 0.6.1 ne couvrant que l'envoi. Tous les fichiers MIB de pysnmp sont maintenant chargés à l'avance.
+
 ## [0.6.1] - 2026-12-22
 
 ### Corrigé

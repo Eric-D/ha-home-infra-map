@@ -67,15 +67,6 @@ _PRIV_PROTOCOLS: Final = {
     "aes256": "usmAesCfb256Protocol",
 }
 
-# MIB modules pysnmp only loads on the first request (the USM ones for v3).
-_PRELOADED_MIBS: Final = (
-    "PYSNMP-MIB",
-    "PYSNMP-SOURCE-MIB",
-    "SNMPv2-TM",
-    "PYSNMP-USM-MIB",
-    "__PYSNMP-USM-MIB",
-)
-
 type Oid = tuple[int, ...]
 type VarBinds = list[tuple[Oid, Any]]
 
@@ -244,11 +235,12 @@ class _Pysnmp:
     def __init__(self) -> None:
         self.mod = importlib.import_module("pysnmp.hlapi.v3arch.asyncio")
         self.engine = self.mod.SnmpEngine()
-        # The first request would otherwise read these from disk in the event
-        # loop. Best effort: a module renamed upstream is simply loaded later.
+        # pysnmp reads a MIB file the first time it needs it, in the event loop:
+        # some to send, others only once a switch answers. All of them are loaded
+        # here rather than a list, which missed the second kind in 0.6.1.
         builder = self.engine.get_mib_builder()
         smi_error = importlib.import_module("pysnmp.smi.error").SmiError
-        for name in _PRELOADED_MIBS:
+        for name in sorted({name for source in builder.get_mib_sources() for name in source.listdir()}):
             with contextlib.suppress(smi_error):
                 builder.load_modules(name)
 

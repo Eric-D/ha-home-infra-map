@@ -223,5 +223,8 @@ def test_real_pysnmp_import() -> None:
     loaded = snmp._Pysnmp()
     assert hasattr(loaded.mod, "bulk_walk_cmd") and loaded.engine is not None
     assert not hasattr(snmp.SnmpClient, "set")
-    # loaded here, in the executor, and not by the first request in the event loop
-    assert set(snmp._PRELOADED_MIBS) <= set(loaded.engine.get_mib_builder().mibSymbols)
+    # Nothing left to read from disk in the event loop, whatever the switch answers.
+    builder = loaded.engine.get_mib_builder()
+    shipped = {name for source in builder.get_mib_sources() for name in source.listdir()}
+    assert "__SNMPv2-MIB" in shipped  # only needed to receive a response
+    assert shipped <= set(builder.mibSymbols)
