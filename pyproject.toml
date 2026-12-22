@@ -9,6 +9,8 @@ license = "MIT"
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+# Home Assistant installs its httpx alias before respx may be imported.
+addopts = "-p no:respx"
 filterwarnings = ["ignore::DeprecationWarning:pysnmp.*", "ignore::DeprecationWarning:pyasn1.*"]
 
 [tool.coverage.run]

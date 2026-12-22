@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import json
 from collections.abc import Generator
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.home_infra_map.const import (
     CONF_API_KEY,
@@ -96,9 +98,27 @@ def make_entry(*, opnsense: bool = False, snmp: bool = False, **options: Any) ->
     )
 
 
+def _shift_logs(data: Any) -> None:
+    """Move the log timestamps so that the newest line is five minutes old.
+
+    The integration counts blocks over the last 24 hours: with the dates of the
+    capture, the suite only passed on the day it was written.
+    """
+    rows = [
+        (row, key)
+        for log, key in (("firewall_log", "__timestamp__"), ("resolver_log", "timestamp"))
+        for row in data[log]["rows"]
+    ]
+    newest = max(datetime.fromisoformat(row[key]) for row, key in rows)
+    delta = dt_util.now() - timedelta(minutes=5) - newest
+    for row, key in rows:
+        row[key] = (datetime.fromisoformat(row[key]) + delta).isoformat(timespec="seconds")
+
+
 def mock_opnsense(aioclient_mock: AiohttpClientMocker, *, status: int = 200) -> None:
     """Register every read-only endpoint with the anonymised fixture data."""
     data = load_json("opnsense.json")
+    _shift_logs(data)
     base = OPN_URL
     if status != 200:
         for path in ("/api/diagnostics/interface/get_arp",):

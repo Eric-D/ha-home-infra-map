@@ -1,12 +1,17 @@
 # Test tooling. Runtime requirements (icmplib, pysnmp) come from manifest.json
 # through scripts/manifest_requirements.py, so a bump of the manifest is tested.
-# pytest-homeassistant-custom-component pins the Home Assistant version used by
-# the suite (0.13.375 -> HA 2026.10.4, the supported floor series).
-pytest-homeassistant-custom-component==0.13.375
+# pytest-homeassistant is the official harness, released with Home Assistant: its
+# version IS the Home Assistant version the suite runs on. The supported floor
+# (hacs.json) is only covered by the import-check job, the harness starts at 2026.11.
+pytest-homeassistant==2026.12.3
+# The exact versions this Home Assistant ships with. Without them pip takes the
+# newest transitive packages, and one of them breaking the harness turns the daily
+# run red without a commit here (habluetooth 10, December 2026). Bump together.
+-c https://raw.githubusercontent.com/home-assistant/core/2026.12.3/homeassistant/package_constraints.txt
 pytest-cov==7.1.0
 # home-assistant-frontend is needed to set up the `frontend` dependency in tests;
-# keep it equal to the requirement of homeassistant/components/frontend/manifest.json.
-home-assistant-frontend==20260930.5
+# the constraints above give its version.
+home-assistant-frontend
 # Pinned: a new ruff/mypy opinion must not turn a daily CI run red.
 ruff==0.17.3
 mypy==2.4.1
