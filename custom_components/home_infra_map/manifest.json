@@ -1,6 +1,7 @@
 {
   "domain": "home_infra_map",
   "name": "Home Infra Map",
+  "categories": ["computers_network.routers_network", "computers_network.monitoring"],
   "codeowners": ["@Eric-D"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "websocket_api"],
