@@ -9,6 +9,7 @@ in the event loop.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import importlib
 import logging
 from collections.abc import Iterable
@@ -65,6 +66,15 @@ _PRIV_PROTOCOLS: Final = {
     "aes192": "usmAesCfb192Protocol",
     "aes256": "usmAesCfb256Protocol",
 }
+
+# MIB modules pysnmp only loads on the first request (the USM ones for v3).
+_PRELOADED_MIBS: Final = (
+    "PYSNMP-MIB",
+    "PYSNMP-SOURCE-MIB",
+    "SNMPv2-TM",
+    "PYSNMP-USM-MIB",
+    "__PYSNMP-USM-MIB",
+)
 
 type Oid = tuple[int, ...]
 type VarBinds = list[tuple[Oid, Any]]
@@ -234,6 +244,13 @@ class _Pysnmp:
     def __init__(self) -> None:
         self.mod = importlib.import_module("pysnmp.hlapi.v3arch.asyncio")
         self.engine = self.mod.SnmpEngine()
+        # The first request would otherwise read these from disk in the event
+        # loop. Best effort: a module renamed upstream is simply loaded later.
+        builder = self.engine.get_mib_builder()
+        smi_error = importlib.import_module("pysnmp.smi.error").SmiError
+        for name in _PRELOADED_MIBS:
+            with contextlib.suppress(smi_error):
+                builder.load_modules(name)
 
 
 _PYSNMP: _Pysnmp | None = None

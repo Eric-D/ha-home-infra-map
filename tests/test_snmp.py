@@ -223,3 +223,5 @@ def test_real_pysnmp_import() -> None:
     loaded = snmp._Pysnmp()
     assert hasattr(loaded.mod, "bulk_walk_cmd") and loaded.engine is not None
     assert not hasattr(snmp.SnmpClient, "set")
+    # loaded here, in the executor, and not by the first request in the event loop
+    assert set(snmp._PRELOADED_MIBS) <= set(loaded.engine.get_mib_builder().mibSymbols)

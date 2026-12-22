@@ -52,17 +52,16 @@ def area_name(hass: HomeAssistant, area_id: str | None) -> str | None:
 
 def network_device_info(hass: HomeAssistant, entry_id: str, device: JsonDict) -> DeviceInfo:
     """Device registry entry of a monitored network device."""
-    info = DeviceInfo(
+    # Everything goes through the constructor: DeviceInfo is a TypedDict on
+    # 2026.10 and a dataclass on 2026.12, where item assignment is deprecated.
+    return DeviceInfo(
         identifiers={(DOMAIN, f"{entry_id}_{device['id']}")},
+        connections={(CONNECTION_NETWORK_MAC, device["mac"])} if device.get("mac") else set(),
         name=device["name"],
         model=device.get("model") or device["kind"],
         manufacturer="Home Infra Map",
+        suggested_area=area_name(hass, device.get("area_id")),
     )
-    if device.get("mac"):
-        info["connections"] = {(CONNECTION_NETWORK_MAC, device["mac"])}
-    if area := area_name(hass, device.get("area_id")):
-        info["suggested_area"] = area
-    return info
 
 
 def switch_device_info(entry_id: str, switch: JsonDict) -> DeviceInfo:
@@ -77,15 +76,13 @@ def switch_device_info(entry_id: str, switch: JsonDict) -> DeviceInfo:
 
 def board_device_info(hass: HomeAssistant, entry_id: str, board: JsonDict) -> DeviceInfo:
     """Device registry entry of an electrical board."""
-    info = DeviceInfo(
+    return DeviceInfo(
         identifiers={(DOMAIN, f"{entry_id}_board_{board['id']}")},
         name=board["name"],
         model="electrical board",
         manufacturer="Home Infra Map",
+        suggested_area=area_name(hass, board.get("area_id")),
     )
-    if area := area_name(hass, board.get("area_id")):
-        info["suggested_area"] = area
-    return info
 
 
 @dataclass
