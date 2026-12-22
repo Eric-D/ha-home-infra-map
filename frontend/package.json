@@ -1,6 +1,6 @@
 {
   "name": "home-infra-map-card",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Lovelace card of the Home Infra Map integration",
   "private": true,
   "type": "module",
