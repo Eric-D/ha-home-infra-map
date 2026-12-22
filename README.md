@@ -305,6 +305,6 @@ python scripts/gen_translations.py   # strings.json + translations/{en,fr}.json
 git diff --exit-code custom_components/home_infra_map/www/home-infra-map-card.js
 ```
 
-Le bundle de la carte est commité ; la CI vérifie qu'il correspond aux sources. Les versions sont écrites par le workflow de release à partir du tag `vX.Y.Z` (ne pas les modifier à la main). Voir `CONTRIBUTING.md` pour les pièges connus.
+Le bundle de la carte est commité ; la CI vérifie qu'il correspond aux sources. Les versions se posent dans un commit avant le tag `vX.Y.Z` ; le workflow de release vérifie qu'elles correspondent et ne pousse rien. Voir `CONTRIBUTING.md` pour les pièges connus.
 
 Licence : MIT.

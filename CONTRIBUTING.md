@@ -106,6 +106,20 @@ git diff --exit-code --stat custom_components/home_infra_map/www/home-infra-map-
 hassfest can be run locally from a sparse clone of home-assistant/core at the
 floor tag: `python -m script.hassfest --integration-path custom_components/home_infra_map`.
 
-Versions are written by the release workflow from the `vX.Y.Z` tag in
-`manifest.json`, `const.py`, `pyproject.toml`, `frontend/package.json`,
-`frontend/src/version.ts`; `tests/test_repository.py` checks they agree.
+## Releasing
+
+Set the version in `manifest.json`, `const.py`, `pyproject.toml`,
+`frontend/package.json` + `package-lock.json` (`npm version`) and
+`frontend/src/version.ts`, rebuild the bundle, date the CHANGELOG section, commit,
+then tag that commit `vX.Y.Z`. `tests/test_repository.py` checks the files agree.
+
+The release workflow checks the manifest against the tag and **never pushes
+anything**. It used to rewrite the versions and commit them on main; on
+ha-mount-guardian, pushing an existing tag again replayed that and rolled main back.
+
+## Home Assistant versions
+
+The suite runs on the version of `pytest-homeassistant` pinned in
+`requirements_test.txt`, together with the constraints file of the same release.
+The floor of `hacs.json` (2026.10) is older than the first release of that harness:
+only the `import-check (floor)` job covers it.

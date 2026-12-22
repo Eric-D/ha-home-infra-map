@@ -19,8 +19,8 @@ def _manifest() -> dict:
 
 
 def test_versions_in_sync() -> None:
-    """The release workflow rewrites these: a substitution that stops
-    matching would serve a stale bundle behind a fresh cache buster."""
+    """Set by hand before the tag: one left behind would serve a stale
+    bundle behind a fresh cache buster."""
     version = _manifest()["version"]
     assert version == const.VERSION
     package = json.loads((ROOT / "frontend" / "package.json").read_text())
