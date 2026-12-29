@@ -9,16 +9,16 @@ const BANNER = '/* home-infra-map-card — built artefact, do not edit. Sources:
 export default defineConfig({
   build: {
     lib: {
-      entry: resolve(__dirname, 'src/card.ts'),
+      entry: resolve(import.meta.dirname, 'src/card.ts'),
       formats: ['es'],
       fileName: () => 'home-infra-map-card.js',
     },
-    outDir: resolve(__dirname, '../custom_components/home_infra_map/www'),
+    outDir: resolve(import.meta.dirname, '../custom_components/home_infra_map/www'),
     emptyOutDir: false,
     target: 'es2021',
     sourcemap: false,
     reportCompressedSize: false,
-    rollupOptions: { output: { inlineDynamicImports: true } },
+    rolldownOptions: { output: { codeSplitting: false } },
   },
   plugins: [
     {
