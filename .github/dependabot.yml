@@ -33,24 +33,8 @@ updates:
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
 
-  - package-ecosystem: pip
-    directory: /
-    # Ne pas relever un plancher (`>=`) qui accepte déjà la nouvelle version.
-    versioning-strategy: increase-if-necessary
-    schedule:
-      interval: weekly
-      day: monday
-      time: "06:00"
-      timezone: Europe/Paris
-    cooldown:
-      default-days: 7
-    commit-message:
-      prefix: chore
-      include: scope
-    ignore:
-      # Épinglés exprès, voir requirements_test.txt.
-      - dependency-name: ruff
-      - dependency-name: mypy
+  # Pas de pip : Dependabot échoue sur l'URL de contraintes de requirements_test.txt.
+  # La tâche Sidecar surveille pytest-homeassistant à sa place.
 
   - package-ecosystem: github-actions
     directory: /
