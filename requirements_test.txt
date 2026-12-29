@@ -3,11 +3,11 @@
 # pytest-homeassistant is the official harness, released with Home Assistant: its
 # version IS the Home Assistant version the suite runs on. The supported floor
 # (hacs.json) is only covered by the import-check job, the harness starts at 2026.11.
-pytest-homeassistant==2026.12.3
+pytest-homeassistant==2026.12.4
 # The exact versions this Home Assistant ships with. Without them pip takes the
 # newest transitive packages, and one of them breaking the harness turns the daily
 # run red without a commit here (habluetooth 10, December 2026). Bump together.
--c https://raw.githubusercontent.com/home-assistant/core/2026.12.3/homeassistant/package_constraints.txt
+-c https://raw.githubusercontent.com/home-assistant/core/2026.12.4/homeassistant/package_constraints.txt
 pytest-cov==7.1.0
 # home-assistant-frontend is needed to set up the `frontend` dependency in tests;
 # the constraints above give its version.
